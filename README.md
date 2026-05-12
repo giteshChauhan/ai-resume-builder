@@ -36,7 +36,7 @@
 
 ## 🖼 Screenshots
 
-> _Screenshots coming soon. Run locally to explore the full UI._
+> _Screenshots coming soon. Run locally or checkout airesumebuilder.com to explore the full UI._
 
 ---
 
