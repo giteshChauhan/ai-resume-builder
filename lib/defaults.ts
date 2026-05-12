@@ -1,11 +1,14 @@
-import { Resume } from './types';
+import { Resume, ResumeEntry } from './types';
+import { generateId } from './utils';
+
+export const DEFAULT_RESUME_ID = 'resume-default';
 
 export const defaultResume: Resume = {
   name: 'GITESH CHAUHAN',
   title: 'Full Stack Developer',
   contact: {
-    email: 'giteshchauhan20@gmail.com',
-    phone: '+91 9350203668',
+    email: 'giteshchauhanXXXX@gmail.com',
+    phone: '+91 9350XXXXXX',
     linkedin: 'https://linkedin.com/in/giteshchauhan20',
     github: 'https://github.com/giteshChauhan',
   },
@@ -56,15 +59,14 @@ export const defaultResume: Resume = {
   projects: [
     {
       id: 'proj-1',
-      name: 'Sustain 3P',
-      startDate: 'Dec 2024',
-      endDate: 'Apr 2025',
+      name: 'AI Resume Builder',
+      startDate: 'May 2026',
+      endDate: 'May 2026',
       bullets: [
-        'Developed robust, scalable RESTful APIs and optimized database queries to deliver high-performance, reliable back-end solutions for modern enterprise applications.',
-        'Deployed scalable servers on Azure, employing streamlined CI/CD pipelines and Git-based version control for swift, dependable releases.',
-        'Utilized real-time monitoring and logging to proactively address issues, minimizing downtime and enhancing user satisfaction.',
-        "Embraced best practices in performance tuning and cloud architecture, while ensuring code quality and maintainability with TypeScript's strict typing.",
-      ],
+      'Built an AI-powered resume builder using Next.js, React, and TypeScript, enabling users to create tailored resumes with real-time AI suggestions.',
+      'Implemented a custom AI integration system supporting multiple providers (OpenAI, Gemini, Anthropic) with dynamic model selection and cost optimization features.',
+      'Designed a user-friendly interface with live preview capabilities and seamless PDF export functionality, enhancing user experience and engagement.',
+    ],
     },
     {
       id: 'proj-2',
@@ -119,4 +121,16 @@ export const defaultResume: Resume = {
       value: 'Sentry, Sendgrid, Moesif, Stripe, Razorpay, Cloudflare, Digital Ocean, Claude',
     },
   ],
+  pageBreaks: [],
+};
+
+export function makeResumeEntry(name: string, data?: Resume): ResumeEntry {
+  return { id: generateId(), name, data: data ?? { ...defaultResume, pageBreaks: [] }, updatedAt: Date.now() };
+}
+
+export const defaultResumeEntry: ResumeEntry = {
+  id: DEFAULT_RESUME_ID,
+  name: 'My Resume',
+  data: defaultResume,
+  updatedAt: Date.now(),
 };
