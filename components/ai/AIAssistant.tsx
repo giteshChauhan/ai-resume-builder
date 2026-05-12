@@ -49,11 +49,13 @@ export default function AIAssistant() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [jdOpen, setJdOpen] = useState(true);
   const [error, setError] = useState('');
+  // null = not streaming; string = accumulated streaming content
+  const [streamingContent, setStreamingContent] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, streamingContent]);
 
   async function sendMessage() {
     const text = input.trim();
@@ -64,6 +66,7 @@ export default function AIAssistant() {
     addMessage(userMsg);
     setInput('');
     setIsAILoading(true);
+    setStreamingContent(null);
 
     try {
       const res = await fetch('/api/ai', {
@@ -80,21 +83,49 @@ export default function AIAssistant() {
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Request failed');
+        const data = await res.json().catch(() => ({ error: 'Request failed' }));
+        setError((data as { error?: string }).error || 'Request failed');
+        return;
+      }
+
+      const contentType = res.headers.get('content-type') ?? '';
+      if (contentType.includes('text/plain') && res.body) {
+        // ── Streaming path ──────────────────────────────────────────────────
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulated = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          if (accumulated.startsWith('__STREAM_ERROR__')) {
+            setError(accumulated.slice(16));
+            setStreamingContent(null);
+            return;
+          }
+          setStreamingContent(accumulated);
+        }
+
+        if (accumulated && !accumulated.startsWith('__STREAM_ERROR__')) {
+          addMessage({ id: generateId(), role: 'assistant', content: accumulated, timestamp: Date.now() });
+        }
+        setStreamingContent(null);
       } else {
-        addMessage({
-          id: generateId(),
-          role: 'assistant',
-          content: data.content,
-          timestamp: Date.now(),
-        });
+        // ── JSON path (HuggingFace) ─────────────────────────────────────────
+        const data = await res.json() as { content?: string; error?: string };
+        if (data.error) {
+          setError(data.error);
+        } else {
+          addMessage({ id: generateId(), role: 'assistant', content: data.content ?? '', timestamp: Date.now() });
+        }
       }
     } catch {
       setError('Network error — could not reach the AI service.');
     } finally {
       setIsAILoading(false);
+      setStreamingContent(null);
     }
   }
 
@@ -246,22 +277,30 @@ export default function AIAssistant() {
           ))}
 
           {isAILoading && (
-            <div className="flex items-start gap-2">
-              <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                <Bot className="w-3.5 h-3.5 text-blue-500" />
-              </div>
-              <div className="bg-slate-100 rounded-xl px-3 py-2">
-                <div className="flex gap-1">
-                  {[0, 1, 2].map((i) => (
-                    <span
-                      key={i}
-                      className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
-                      style={{ animationDelay: `${i * 0.15}s` }}
-                    />
-                  ))}
+            streamingContent !== null ? (
+              // Show live streaming content once first chunk arrives
+              <MessageBubble
+                message={{ id: 'streaming', role: 'assistant', content: streamingContent || '…', timestamp: Date.now() }}
+              />
+            ) : (
+              // Show bouncing dots while waiting for the first chunk
+              <div className="flex items-start gap-2">
+                <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                  <Bot className="w-3.5 h-3.5 text-blue-500" />
+                </div>
+                <div className="bg-slate-100 rounded-xl px-3 py-2">
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"
+                        style={{ animationDelay: `${i * 0.15}s` }}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )
           )}
 
           {error && (
