@@ -8,22 +8,29 @@ body {
 
 /* ── Print styles: only show the resume ── */
 @media print {
-  body > * {
-    display: none !important;
+  body {
+    visibility: hidden;
+  }
+  #resume-print-wrapper,
+  #resume-print-wrapper * {
+    visibility: visible;
   }
   #resume-print-wrapper {
-    display: block !important;
-    position: fixed;
-    inset: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
   }
   #resume-preview {
     box-shadow: none !important;
     margin: 0 !important;
     width: 100% !important;
-    padding: 15mm 18mm !important;
+    min-height: unset !important;
+    padding: 15mm 20mm !important;
   }
   @page {
     size: A4;
+    /* margin: 0 removes browser-injected date/URL/title headers & footers */
     margin: 0;
   }
 }
