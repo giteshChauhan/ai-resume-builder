@@ -1,9 +1,59 @@
 'use client';
 
-import { useState } from 'react';
-import { ChevronDown, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronRight, Info, Plus, Trash2 } from 'lucide-react';
 import { useResumeStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
+import ResumeSwitcher from '@/components/resume/ResumeSwitcher';
+import {
+  scoreBullet,
+  scoreSummary,
+  scoreResume,
+  getScoreClasses,
+  type TextScore,
+} from '@/lib/ats';
+
+// ── ATS inline badge ──────────────────────────────────────────────────────────
+function AtsBadge({ text, scorer }: { text: string; scorer: (t: string) => TextScore }) {
+  const [show, setShow] = useState(false);
+  const result = useMemo(() => scorer(text), [text, scorer]);
+  if (!text.trim()) return null;
+  return (
+    <div className="relative flex-shrink-0">
+      <button
+        type="button"
+        onMouseEnter={() => setShow(true)}
+        onMouseLeave={() => setShow(false)}
+        onFocus={() => setShow(true)}
+        onBlur={() => setShow(false)}
+        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border leading-none tabular-nums ${getScoreClasses(result.score)}`}
+      >
+        {result.score}
+      </button>
+      {show && result.tips.length > 0 && (
+        <div className="absolute right-0 bottom-full mb-1.5 z-50 w-56 bg-white border border-slate-200 rounded-lg shadow-xl p-2.5 text-[11px] text-slate-600 space-y-1.5 pointer-events-none">
+          <p className="font-semibold text-slate-700 flex items-center gap-1">
+            <Info className="w-3 h-3" /> Tips to improve
+          </p>
+          {result.tips.map((tip, i) => (
+            <p key={i} className="leading-snug">· {tip}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Overall ATS score badge shown in the panel header ─────────────────────────
+function AtsOverallBadge() {
+  const resume = useResumeStore((s) => s.resume);
+  const score = useMemo(() => scoreResume(resume), [resume]);
+  return (
+    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border leading-none tabular-nums ${getScoreClasses(score)}`}>
+      ATS {score}
+    </span>
+  );
+}
 
 // ── Accordion wrapper ──────────────────────────────────────────────────────────
 function Section({
@@ -112,8 +162,12 @@ export default function EditorPanel() {
 
   return (
     <div className="flex flex-col h-full">
+      <ResumeSwitcher />
       <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <span className="text-sm font-bold text-slate-800">Edit Resume</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-bold text-slate-800">Edit Resume</span>
+          <AtsOverallBadge />
+        </div>
         <button
           onClick={() => {
             if (confirm('Reset to sample resume?')) resetResume();
@@ -183,13 +237,19 @@ export default function EditorPanel() {
 
       {/* ── Summary ── */}
       <Section title="Summary">
-        <TextareaField
-          label="Professional Summary"
-          value={resume.summary}
-          rows={5}
-          onChange={(v) => updateField('summary', v)}
-          placeholder="Write a concise summary of your experience and skills..."
-        />
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="text-xs font-medium text-slate-500">Professional Summary</label>
+            <AtsBadge text={resume.summary} scorer={scoreSummary} />
+          </div>
+          <textarea
+            value={resume.summary}
+            rows={5}
+            onChange={(e) => updateField('summary', e.target.value)}
+            placeholder="Write a concise summary of your experience and skills..."
+            className="w-full text-sm border border-slate-200 rounded px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-y"
+          />
+        </div>
       </Section>
 
       {/* ── Work Experience ── */}
@@ -243,7 +303,7 @@ export default function EditorPanel() {
               <label className="block text-xs font-medium text-slate-500 mb-1">Bullets</label>
               <div className="space-y-1.5">
                 {we.bullets.map((bullet, bi) => (
-                  <div key={bi} className="flex gap-1.5">
+                  <div key={bi} className="flex gap-1.5 items-start">
                     <textarea
                       value={bullet}
                       rows={2}
@@ -251,12 +311,15 @@ export default function EditorPanel() {
                       placeholder="Describe an achievement..."
                       className="flex-1 text-xs border border-slate-200 rounded px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     />
-                    <button
-                      onClick={() => removeWorkBullet(we.id, bi)}
-                      className="text-slate-300 hover:text-red-400 transition-colors shrink-0"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <AtsBadge text={bullet} scorer={scoreBullet} />
+                      <button
+                        onClick={() => removeWorkBullet(we.id, bi)}
+                        className="text-slate-300 hover:text-red-400 transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -323,7 +386,7 @@ export default function EditorPanel() {
               <label className="block text-xs font-medium text-slate-500 mb-1">Bullets</label>
               <div className="space-y-1.5">
                 {proj.bullets.map((bullet, bi) => (
-                  <div key={bi} className="flex gap-1.5">
+                  <div key={bi} className="flex gap-1.5 items-start">
                     <textarea
                       value={bullet}
                       rows={2}
@@ -331,12 +394,15 @@ export default function EditorPanel() {
                       placeholder="Describe what you built..."
                       className="flex-1 text-xs border border-slate-200 rounded px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     />
-                    <button
-                      onClick={() => removeProjectBullet(proj.id, bi)}
-                      className="text-slate-300 hover:text-red-400 transition-colors shrink-0"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                    <div className="flex flex-col items-center gap-1 pt-0.5">
+                      <AtsBadge text={bullet} scorer={scoreBullet} />
+                      <button
+                        onClick={() => removeProjectBullet(proj.id, bi)}
+                        className="text-slate-300 hover:text-red-400 transition-colors"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
