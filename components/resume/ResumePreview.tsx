@@ -1,172 +1,119 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import { useResumeStore } from '@/lib/store';
+import { GapZone, type SharedGapProps } from '@/components/resume/GapZone';
+import { TEMPLATES, getTemplate } from '@/components/templates';
 
 export default function ResumePreview() {
   const resume = useResumeStore((s) => s.resume);
+  const setPageBreaks = useResumeStore((s) => s.setPageBreaks);
+  const updateField = useResumeStore((s) => s.updateField);
+  const pageBreaks = resume.pageBreaks ?? [];
+  const activeTemplateId = resume.templateId ?? 'classic';
+
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState<string | null>(null);
+
+  const allGaps = useMemo(() => {
+    const gaps: string[] = [];
+    if (resume.workExperience.length > 0) {
+      gaps.push('workExperience');
+      resume.workExperience.slice(1).forEach((we) => gaps.push(we.id));
+    }
+    if (resume.projects.length > 0) {
+      gaps.push('projects');
+      resume.projects.slice(1).forEach((p) => gaps.push(p.id));
+    }
+    if (resume.education.length > 0) {
+      gaps.push('education');
+      resume.education.slice(1).forEach((e) => gaps.push(e.id));
+    }
+    if (resume.skills.length > 0) {
+      gaps.push('skills');
+    }
+    return gaps;
+  }, [resume]);
+
+  function handleCountChange(delta: number) {
+    const next = Math.max(0, Math.min(pageBreaks.length + delta, allGaps.length));
+    if (next > pageBreaks.length) {
+      const free = allGaps.filter((g) => !pageBreaks.includes(g));
+      setPageBreaks([...pageBreaks, ...free.slice(0, next - pageBreaks.length)]);
+    } else {
+      const ordered = allGaps.filter((g) => pageBreaks.includes(g));
+      setPageBreaks(ordered.slice(0, next));
+    }
+  }
+
+  function handleDrop(target: string) {
+    if (!dragging || dragging === target) { reset(); return; }
+    setPageBreaks(pageBreaks.map((pb) => (pb === dragging ? target : pb)));
+    reset();
+  }
+
+  function reset() { setDragging(null); setDragOver(null); }
+
+  function breakStyle(key: string): React.CSSProperties {
+    return pageBreaks.includes(key) ? { breakBefore: 'page', paddingTop: '15mm' } : {};
+  }
+
+  const gapProps: SharedGapProps = {
+    pageBreaks, dragging, dragOver, setDragging, setDragOver, onDrop: handleDrop,
+  };
+
+  const TemplateComponent = getTemplate(activeTemplateId).component;
 
   return (
-    <div
-      id="resume-preview"
-      className="bg-white shadow-2xl mx-auto font-sans text-gray-900"
-      style={{
-        width: '210mm',
-        minHeight: '297mm',
-        padding: '18mm 20mm',
-        fontSize: '10.5pt',
-        lineHeight: '1.4',
-      }}
-    >
-      {/* ── Header ── */}
-      <div className="text-center mb-2">
-        <h1
-          className="font-bold tracking-widest uppercase"
-          style={{ fontSize: '22pt', letterSpacing: '0.12em' }}
+    <>
+      {/* ── Template selector ── */}
+      <div className="print:hidden w-[210mm] mx-auto flex items-center gap-2 mb-2 flex-wrap">
+        <span className="text-xs text-slate-500 font-medium mr-1">Template:</span>
+        {TEMPLATES.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => updateField('templateId', t.id)}
+            title={t.description}
+            className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
+              t.id === activeTemplateId
+                ? 'bg-blue-600 text-white border-blue-600'
+                : 'bg-white text-slate-600 border-slate-300 hover:border-blue-400 hover:text-blue-600'
+            }`}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
+
+      {/* ── Page-break counter ── */}
+      <div className="print:hidden w-[210mm] mx-auto flex items-center justify-end gap-2 mb-2 select-none">
+        <span className="text-xs text-slate-500 font-medium">Page breaks:</span>
+        <button
+          onClick={() => handleCountChange(-1)}
+          disabled={pageBreaks.length === 0}
+          className="w-6 h-6 rounded border border-slate-200 text-slate-600 text-base leading-none hover:bg-slate-100 disabled:opacity-30 transition-colors"
         >
-          {resume.name}
-        </h1>
-        <h2 className="font-bold mt-0.5" style={{ fontSize: '12pt' }}>
-          {resume.title}
-        </h2>
+          −
+        </button>
+        <span className="w-5 text-center text-sm font-semibold text-slate-700">
+          {pageBreaks.length}
+        </span>
+        <button
+          onClick={() => handleCountChange(1)}
+          disabled={pageBreaks.length >= allGaps.length}
+          className="w-6 h-6 rounded border border-slate-200 text-slate-600 text-base leading-none hover:bg-slate-100 disabled:opacity-30 transition-colors"
+        >
+          +
+        </button>
       </div>
 
-      {/* ── Contact ── */}
-      <div className="text-center mb-2" style={{ fontSize: '9pt' }}>
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-0.5">
-          {resume.contact.email && <span>{resume.contact.email}</span>}
-          {resume.contact.phone && <span>{resume.contact.phone}</span>}
-          {resume.contact.linkedin && <span>{resume.contact.linkedin}</span>}
-          {resume.contact.github && <span>{resume.contact.github}</span>}
-          {resume.contact.website && <span>{resume.contact.website}</span>}
-          {resume.contact.location && <span>{resume.contact.location}</span>}
-        </div>
-      </div>
-
-      <hr className="border-gray-900 mb-3" />
-
-      {/* ── Summary ── */}
-      {resume.summary && (
-        <p className="italic mb-4 text-justify leading-relaxed" style={{ fontSize: '9.5pt' }}>
-          {resume.summary}
-        </p>
-      )}
-
-      {/* ── Work Experience ── */}
-      {resume.workExperience.length > 0 && (
-        <section className="mb-4">
-          <SectionHeader title="WORK EXPERIENCE" />
-          {resume.workExperience.map((we) => (
-            <div key={we.id} className="mb-3">
-              <div className="flex justify-between items-baseline">
-                <div style={{ fontSize: '11pt' }}>
-                  <span className="font-bold">{we.company}</span>
-                  {we.role && <span className="font-normal"> - {we.role}</span>}
-                </div>
-                <span className="text-right" style={{ fontSize: '9pt' }}>
-                  {we.location}
-                </span>
-              </div>
-              <p className="text-gray-600 mb-1" style={{ fontSize: '9pt' }}>
-                {we.startDate}
-                {we.endDate ? ` - ${we.endDate}` : ''}
-              </p>
-              <ul className="list-disc list-outside space-y-0.5" style={{ marginLeft: '1.1em' }}>
-                {we.bullets.filter(Boolean).map((bullet, i) => (
-                  <li key={i} style={{ fontSize: '9.5pt' }}>
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* ── Projects ── */}
-      {resume.projects.length > 0 && (
-        <section className="mb-4">
-          <SectionHeader title="PROJECTS" />
-          {resume.projects.map((proj) => (
-            <div key={proj.id} className="mb-3">
-              <div className="flex justify-between items-baseline">
-                <span className="font-bold" style={{ fontSize: '11pt' }}>
-                  {proj.name}
-                </span>
-                <span style={{ fontSize: '9pt' }}>
-                  {proj.startDate}
-                  {proj.endDate ? ` - ${proj.endDate}` : ''}
-                </span>
-              </div>
-              <ul className="list-disc list-outside space-y-0.5 mt-1" style={{ marginLeft: '1.1em' }}>
-                {proj.bullets.filter(Boolean).map((bullet, i) => (
-                  <li key={i} style={{ fontSize: '9.5pt' }}>
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* ── Education ── */}
-      {resume.education.length > 0 && (
-        <section className="mb-4">
-          <SectionHeader title="EDUCATION" />
-          {resume.education.map((edu) => (
-            <div key={edu.id} className="mb-2">
-              <div className="flex justify-between items-baseline">
-                <div style={{ fontSize: '11pt' }}>
-                  <span className="font-bold">{edu.institution}</span>
-                  {(edu.degree || edu.field) && (
-                    <span className="font-normal">
-                      {' '}
-                      - {edu.degree}
-                      {edu.field ? `,  ${edu.field}` : ''}
-                    </span>
-                  )}
-                </div>
-                {(edu.startDate || edu.endDate) && (
-                  <span style={{ fontSize: '9pt' }}>
-                    {edu.startDate}
-                    {edu.endDate ? ` - ${edu.endDate}` : ''}
-                  </span>
-                )}
-              </div>
-              {edu.cgpa && (
-                <p style={{ fontSize: '9.5pt' }}>CGPA of {edu.cgpa}</p>
-              )}
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* ── Skills ── */}
-      {resume.skills.length > 0 && (
-        <section className="mb-4">
-          <SectionHeader title="SKILLS" />
-          <ul className="list-disc list-outside space-y-0.5" style={{ marginLeft: '1.1em' }}>
-            {resume.skills
-              .filter((s) => s.value)
-              .map((skill) => (
-                <li key={skill.id} style={{ fontSize: '9.5pt' }}>
-                  <span className="font-semibold">{skill.label}:</span> {skill.value}
-                </li>
-              ))}
-          </ul>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function SectionHeader({ title }: { title: string }) {
-  return (
-    <div className="mb-1.5">
-      <h3 className="font-bold uppercase" style={{ fontSize: '10.5pt' }}>
-        {title}
-      </h3>
-      <hr className="border-gray-900" />
-    </div>
+      {/* ── Active template ── */}
+      <TemplateComponent
+        resume={resume}
+        breakStyle={breakStyle}
+        GapZone={GapZone}
+        gapProps={gapProps}
+      />
+    </>
   );
 }
