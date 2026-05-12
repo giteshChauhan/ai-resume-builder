@@ -51,6 +51,17 @@ export interface Resume {
   projects: Project[];
   education: Education[];
   skills: SkillCategory[];
+  /** Section keys that should start a new page when printing */
+  pageBreaks: string[];
+  /** ID of the active display template (default: 'classic') */
+  templateId?: string;
+}
+
+export interface ResumeEntry {
+  id: string;
+  name: string;
+  data: Resume;
+  updatedAt: number;
 }
 
 export type LLMProvider = 'openai' | 'gemini' | 'anthropic' | 'huggingface' | 'ollama';
@@ -65,7 +76,7 @@ export const LLM_PROVIDERS: { value: LLMProvider; label: string }[] = [
 
 export const DEFAULT_MODELS: Record<LLMProvider, string> = {
   openai: 'gpt-4o-mini',
-  gemini: 'gemini-1.5-flash',
+  gemini: 'gemini-2.5-flash',
   anthropic: 'claude-3-haiku-20240307',
   huggingface: 'mistralai/Mistral-7B-Instruct-v0.2',
   ollama: 'llama3.2',
