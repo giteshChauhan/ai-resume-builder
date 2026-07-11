@@ -8,6 +8,10 @@ const INK = '#172033';
 const MUTED = '#536172';
 
 export default function ExecutiveTemplate({ resume, breakStyle, GapZone, gapProps }: TemplateProps) {
+  const photoSize = (resume.photoSize ?? 100) / 100;
+  const photoZoom = (resume.photoZoom ?? 100) / 100;
+  const photoPositionX = resume.photoPositionX ?? 50;
+  const photoPositionY = resume.photoPositionY ?? 50;
   const initials = resume.name
     .split(/\s+/)
     .filter(Boolean)
@@ -48,11 +52,17 @@ export default function ExecutiveTemplate({ resume, breakStyle, GapZone, gapProp
           position: 'absolute', zIndex: 2, right: '20mm', top: '7mm', width: '46mm', height: '46mm', borderRadius: '50%',
           border: '1.4mm solid white', background: '#e5ebf0', display: 'flex', alignItems: 'center', justifyContent: 'center',
           color: NAVY, fontWeight: 800, fontSize: '25pt', letterSpacing: '0.08em', boxShadow: '0 1mm 2mm rgba(15, 23, 42, .12)',
-          backgroundImage: resume.photo ? `url(${resume.photo})` : undefined,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          overflow: 'hidden', transform: `scale(${photoSize})`, transformOrigin: 'center',
         }} aria-label={`${resume.name} portrait placeholder`}>
-          {!resume.photo && (initials || 'CV')}
+          {resume.photo ? (
+            <div style={{
+              position: 'absolute', inset: 0,
+              backgroundImage: `url(${resume.photo})`, backgroundRepeat: 'no-repeat', backgroundSize: 'cover',
+              backgroundPosition: `${photoPositionX}% ${photoPositionY}%`,
+              transform: `scale(${photoZoom})`,
+              transformOrigin: `${photoPositionX}% ${photoPositionY}%`,
+            }} />
+          ) : (initials || 'CV')}
         </div>
       </header>
 
