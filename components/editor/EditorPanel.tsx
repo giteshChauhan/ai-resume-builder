@@ -137,6 +137,8 @@ function TextareaField({
 
 // ── Main EditorPanel ───────────────────────────────────────────────────────────
 export default function EditorPanel() {
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState('');
   const {
     resume,
     updateField,
@@ -192,6 +194,67 @@ export default function EditorPanel() {
           onChange={(v) => updateField('title', v)}
           placeholder="Full Stack Developer"
         />
+        <div>
+          <label className="block text-xs font-medium text-slate-500 mb-1">Profile Photo</label>
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (!file) return;
+              setPhotoError('');
+
+              if (!file.type.startsWith('image/')) {
+                setPhotoError('Please choose a JPG, PNG, or WebP image.');
+                return;
+              }
+              if (file.size > 10 * 1024 * 1024) {
+                setPhotoError('Please choose an image smaller than 10 MB.');
+                return;
+              }
+
+              try {
+                updateField('photo', await compressPhoto(file));
+              } catch {
+                setPhotoError('That image could not be processed. Please try another file.');
+              }
+            }}
+          />
+          <div className="flex items-center gap-3 rounded-md border border-slate-200 p-2.5">
+            <div
+              className="w-14 h-16 rounded-full bg-slate-100 border border-slate-200 bg-cover bg-center flex items-center justify-center text-sm font-bold text-slate-400 shrink-0"
+              style={resume.photo ? { backgroundImage: `url(${resume.photo})` } : undefined}
+              aria-label={resume.photo ? 'Uploaded profile photo preview' : 'No profile photo uploaded'}
+            >
+              {!resume.photo && resume.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-500 mb-2">Used by photo-enabled templates such as Executive.</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  className="text-xs font-medium px-2.5 py-1.5 rounded border border-slate-300 text-slate-700 hover:border-blue-400 hover:text-blue-600 transition-colors"
+                >
+                  {resume.photo ? 'Replace' : 'Upload photo'}
+                </button>
+                {resume.photo && (
+                  <button
+                    type="button"
+                    onClick={() => { updateField('photo', undefined); setPhotoError(''); }}
+                    className="text-xs font-medium px-2.5 py-1.5 rounded border border-slate-200 text-red-500 hover:border-red-300 transition-colors"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          {photoError && <p className="mt-1.5 text-xs text-red-500">{photoError}</p>}
+        </div>
       </Section>
 
       {/* ── Contact ── */}
@@ -514,4 +577,37 @@ export default function EditorPanel() {
       </Section>
     </div>
   );
+}
+
+/** Resize uploads before persisting them so a portrait cannot exhaust localStorage. */
+function compressPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = reject;
+      image.onload = () => {
+        const maxWidth = 900;
+        const maxHeight = 1200;
+        const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          reject(new Error('Canvas is unavailable'));
+          return;
+        }
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, width, height);
+        context.drawImage(image, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      image.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
 }
