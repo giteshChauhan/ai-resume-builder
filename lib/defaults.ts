@@ -121,6 +121,7 @@ export const defaultResume: Resume = {
       value: 'Sentry, Sendgrid, Moesif, Stripe, Razorpay, Cloudflare, Digital Ocean, Claude',
     },
   ],
+  softwareLogos: [],
   pageBreaks: [],
 };
 
