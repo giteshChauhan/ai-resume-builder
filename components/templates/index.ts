@@ -14,6 +14,7 @@
 
 import type { TemplateDefinition } from './types';
 import ClassicTemplate from './ClassicTemplate';
+import ExecutiveTemplate from './ExecutiveTemplate';
 import ModernTemplate from './ModernTemplate';
 
 export const TEMPLATES: TemplateDefinition[] = [
@@ -30,6 +31,12 @@ export const TEMPLATES: TemplateDefinition[] = [
     description: 'Contemporary layout with a dark header block, blue accent bars, and em-dash bullet markers.',
     thumbnail: '/templates/modern.png',
     component: ModernTemplate,
+  },
+  {
+    id: 'executive',
+    name: 'Executive',
+    description: 'Bold navy two-column layout with an architectural header, sidebar profile, and pill-shaped section headings.',
+    component: ExecutiveTemplate,
   },
   // ── Add your template here ──────────────────────────────────────────────────
   // {
