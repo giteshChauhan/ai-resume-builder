@@ -23,7 +23,7 @@
 | Feature | Description |
 |---|---|
 | 🤖 **AI-powered editing** | Integrates with OpenAI, Google Gemini, Anthropic Claude, HuggingFace, and local Ollama models to rewrite and improve your resume |
-| 🎨 **Multiple templates** | Switch between Classic, Modern, and Executive templates instantly — and contribute your own |
+| 🎨 **Multiple templates** | Switch between Classic, Modern, Executive, and Creative Grid templates instantly |
 | 🖼️ **Profile photo support** | Upload, replace, or remove a locally stored portrait for photo-enabled templates |
 | 📊 **Inline ATS scoring** | Every bullet point and your summary receive a live 0–100 ATS score with actionable improvement tips |
 | 📄 **Precision PDF export** | Export clean, watermark-free PDFs with drag-and-drop page break control |
@@ -96,7 +96,8 @@ ai-resume-builder/
 │       ├── index.ts          # 🔑 Template registry — add your template here
 │       ├── ClassicTemplate.tsx
 │       ├── ModernTemplate.tsx
-│       └── ExecutiveTemplate.tsx
+│       ├── ExecutiveTemplate.tsx
+│       └── CreativeGridTemplate.tsx
 │
 ├── lib/
 │   ├── ats.ts                # ATS scoring engine (scoreBullet, scoreSummary)
