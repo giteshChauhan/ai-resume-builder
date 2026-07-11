@@ -14,6 +14,7 @@
 
 import type { TemplateDefinition } from './types';
 import ClassicTemplate from './ClassicTemplate';
+import CreativeGridTemplate from './CreativeGridTemplate';
 import ExecutiveTemplate from './ExecutiveTemplate';
 import ModernTemplate from './ModernTemplate';
 
@@ -37,6 +38,12 @@ export const TEMPLATES: TemplateDefinition[] = [
     name: 'Executive',
     description: 'Bold navy two-column layout with an architectural header, sidebar profile, and pill-shaped section headings.',
     component: ExecutiveTemplate,
+  },
+  {
+    id: 'creative-grid',
+    name: 'Creative Grid',
+    description: 'Playful portfolio-style resume with graph paper, handwritten tape labels, portrait art, and custom software logos.',
+    component: CreativeGridTemplate,
   },
   // ── Add your template here ──────────────────────────────────────────────────
   // {
