@@ -45,6 +45,8 @@ export interface SkillCategory {
 export interface Resume {
   name: string;
   title: string;
+  /** Optional compressed data URL used by photo-enabled templates. */
+  photo?: string;
   contact: ContactInfo;
   summary: string;
   workExperience: WorkExperience[];
