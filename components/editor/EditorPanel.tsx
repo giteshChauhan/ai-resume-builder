@@ -139,6 +139,7 @@ function TextareaField({
 export default function EditorPanel() {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState('');
+  const [logoError, setLogoError] = useState('');
   const {
     resume,
     updateField,
@@ -217,7 +218,7 @@ export default function EditorPanel() {
               }
 
               try {
-                updateField('photo', await compressPhoto(file));
+                updateField('photo', await compressImage(file, 900, 1200, 0.84));
               } catch {
                 setPhotoError('That image could not be processed. Please try another file.');
               }
@@ -254,6 +255,39 @@ export default function EditorPanel() {
             </div>
           </div>
           {photoError && <p className="mt-1.5 text-xs text-red-500">{photoError}</p>}
+          {resume.photo && (
+            <div className="mt-3 space-y-2.5 rounded-md bg-slate-50 border border-slate-200 p-2.5">
+              <PhotoRangeControl
+                label="Portrait size"
+                value={resume.photoSize ?? 100}
+                min={70}
+                max={130}
+                onChange={(value) => updateField('photoSize', value)}
+              />
+              <PhotoRangeControl
+                label="Photo zoom"
+                value={resume.photoZoom ?? 100}
+                min={100}
+                max={200}
+                onChange={(value) => updateField('photoZoom', value)}
+              />
+              <PhotoRangeControl
+                label="Crop left / right"
+                value={resume.photoPositionX ?? 50}
+                min={0}
+                max={100}
+                onChange={(value) => updateField('photoPositionX', value)}
+              />
+              <PhotoRangeControl
+                label="Crop up / down"
+                value={resume.photoPositionY ?? 50}
+                min={0}
+                max={100}
+                onChange={(value) => updateField('photoPositionY', value)}
+              />
+              <p className="text-[10px] leading-relaxed text-slate-400">Used by Executive and Creative Grid. Zoom in first, then move the crop position to keep the important area visible.</p>
+            </div>
+          )}
         </div>
       </Section>
 
@@ -575,12 +609,85 @@ export default function EditorPanel() {
           <Plus className="w-4 h-4" /> Add Skill Category
         </button>
       </Section>
+
+      {/* ── Software logos ── */}
+      <Section title="Software Logos">
+        <p className="text-xs leading-relaxed text-slate-500">
+          Upload logos for the Creative Grid template. Transparent PNG or WebP files work best.
+        </p>
+        {(resume.softwareLogos ?? []).map((software) => (
+          <div key={software.id} className="flex items-center gap-2 rounded-md border border-slate-200 p-2">
+            <div
+              className="w-11 h-11 rounded-lg border border-slate-200 bg-slate-50 bg-contain bg-center bg-no-repeat shrink-0"
+              style={software.image ? { backgroundImage: `url(${software.image})` } : undefined}
+            />
+            <div className="min-w-0 flex-1">
+              <input
+                value={software.name}
+                onChange={(event) => updateField('softwareLogos', (resume.softwareLogos ?? []).map((item) => (
+                  item.id === software.id ? { ...item, name: event.target.value } : item
+                )))}
+                placeholder="Software name"
+                className="w-full text-xs border border-slate-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+              />
+              <label className="inline-block mt-1.5 text-[11px] font-medium text-blue-600 hover:text-blue-700 cursor-pointer">
+                {software.image ? 'Replace logo' : 'Upload logo'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = '';
+                    if (!file) return;
+                    setLogoError('');
+                    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+                      setLogoError('Each logo must be a JPG, PNG, or WebP image under 5 MB.');
+                      return;
+                    }
+                    try {
+                      const image = await compressImage(file, 256, 256, 0.9);
+                      updateField('softwareLogos', (resume.softwareLogos ?? []).map((item) => (
+                        item.id === software.id ? { ...item, image } : item
+                      )));
+                    } catch {
+                      setLogoError('That logo could not be processed. Please try another file.');
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              onClick={() => updateField('softwareLogos', (resume.softwareLogos ?? []).filter((item) => item.id !== software.id))}
+              className="p-1 text-slate-300 hover:text-red-500 transition-colors"
+              title="Remove software logo"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => updateField('softwareLogos', [
+            ...(resume.softwareLogos ?? []),
+            { id: crypto.randomUUID(), name: '', image: '' },
+          ])}
+          className={cn(
+            'w-full py-2 border-2 border-dashed border-slate-300 rounded-md text-sm text-slate-500',
+            'hover:border-blue-400 hover:text-blue-500 transition-colors flex items-center justify-center gap-1'
+          )}
+        >
+          <Plus className="w-4 h-4" /> Add Software
+        </button>
+        {logoError && <p className="text-xs text-red-500">{logoError}</p>}
+      </Section>
     </div>
   );
 }
 
-/** Resize uploads before persisting them so a portrait cannot exhaust localStorage. */
-function compressPhoto(file: File): Promise<string> {
+/** Resize uploads before persisting them so images cannot exhaust localStorage. */
+function compressImage(file: File, maxWidth: number, maxHeight: number, quality: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -588,8 +695,6 @@ function compressPhoto(file: File): Promise<string> {
       const image = new Image();
       image.onerror = reject;
       image.onload = () => {
-        const maxWidth = 900;
-        const maxHeight = 1200;
         const scale = Math.min(1, maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
         const width = Math.max(1, Math.round(image.naturalWidth * scale));
         const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -601,13 +706,58 @@ function compressPhoto(file: File): Promise<string> {
           reject(new Error('Canvas is unavailable'));
           return;
         }
-        context.fillStyle = '#ffffff';
-        context.fillRect(0, 0, width, height);
         context.drawImage(image, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
+        resolve(canvas.toDataURL('image/webp', quality));
       };
       image.src = reader.result as string;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function PhotoRangeControl({ label, value, min, max, onChange }: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+}) {
+  const step = 5;
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between">
+        <span className="text-xs font-medium text-slate-600">{label}</span>
+        <span className="text-[10px] tabular-nums text-slate-400">{value}%</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={`Decrease ${label.toLowerCase()}`}
+          onClick={() => onChange(Math.max(min, value - step))}
+          disabled={value <= min}
+          className="w-6 h-6 rounded border border-slate-200 bg-white text-slate-600 disabled:opacity-30"
+        >
+          −
+        </button>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="min-w-0 flex-1 accent-blue-600"
+        />
+        <button
+          type="button"
+          aria-label={`Increase ${label.toLowerCase()}`}
+          onClick={() => onChange(Math.min(max, value + step))}
+          disabled={value >= max}
+          className="w-6 h-6 rounded border border-slate-200 bg-white text-slate-600 disabled:opacity-30"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
 }
