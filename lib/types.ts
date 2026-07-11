@@ -42,17 +42,34 @@ export interface SkillCategory {
   value: string;
 }
 
+export interface SoftwareLogo {
+  id: string;
+  name: string;
+  /** Compressed local image data URL. */
+  image: string;
+}
+
 export interface Resume {
   name: string;
   title: string;
   /** Optional compressed data URL used by photo-enabled templates. */
   photo?: string;
+  /** Creative template portrait size percentage. */
+  photoSize?: number;
+  /** Creative template portrait crop/zoom percentage. */
+  photoZoom?: number;
+  /** Horizontal focal point used when cropping the creative portrait. */
+  photoPositionX?: number;
+  /** Vertical focal point used when cropping the creative portrait. */
+  photoPositionY?: number;
   contact: ContactInfo;
   summary: string;
   workExperience: WorkExperience[];
   projects: Project[];
   education: Education[];
   skills: SkillCategory[];
+  /** Optional software/tool logos used by visual portfolio templates. */
+  softwareLogos?: SoftwareLogo[];
   /** Section keys that should start a new page when printing */
   pageBreaks: string[];
   /** ID of the active display template (default: 'classic') */
