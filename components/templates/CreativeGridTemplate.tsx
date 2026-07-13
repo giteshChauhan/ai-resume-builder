@@ -37,7 +37,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
         backgroundSize: '8mm 8mm',
       }}
     >
-      <div style={{ height: '100%', border: '0.45mm solid #1b1b1b', borderRadius: '5mm', overflow: 'hidden', display: 'grid', gridTemplateColumns: '78mm 1fr' }}>
+      <div style={{ height: '100%', border: '0.45mm solid #1b1b1b', borderRadius: '5mm', display: 'grid', gridTemplateColumns: '78mm 1fr' }}>
         <aside style={{ borderRight: '0.45mm solid #1b1b1b', display: 'grid', gridTemplateRows: '50mm 105mm 50mm 1fr', minHeight: 0 }}>
           <section style={{ padding: '7mm 7mm 3mm', position: 'relative' }}>
             <h1 style={{ margin: 0, fontFamily: HAND, fontSize: '31pt', lineHeight: 0.78, fontWeight: 450, fontStyle: 'italic', transform: 'rotate(-5deg)', letterSpacing: '-0.07em' }}>
@@ -83,10 +83,10 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
         </aside>
 
         <main style={{ display: 'grid', gridTemplateRows: '112mm 70mm 34mm 1fr', minHeight: 0 }}>
-          <section style={{ padding: '0 8mm 5mm', minHeight: 0, overflow: 'hidden' }}>
+          <section style={{ padding: '0 8mm 5mm', minHeight: 0 }}>
             <GapZone section="workExperience" {...gapProps} />
             <div style={breakStyle('workExperience')}>
-              <TapeHeading rotate={-3} style={{ marginTop: '-1mm' }}>Experience</TapeHeading>
+              <TapeHeading rotate={-3} style={{ marginTop: '-5mm' }}>Experience</TapeHeading>
               <div style={{ marginTop: '5mm' }}>
                 {resume.workExperience.slice(0, 3).map((work, index) => (
                   <div key={work.id}>
@@ -103,7 +103,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
             </div>
           </section>
 
-          <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 8mm 4mm', minHeight: 0, overflow: 'hidden' }}>
+          <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 8mm 4mm', minHeight: 0 }}>
             <GapZone section="education" {...gapProps} />
             <div style={breakStyle('education')}>
               <TapeHeading rotate={3} style={{ marginTop: '-5mm' }}>Education</TapeHeading>
@@ -158,7 +158,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
 
 function TapeHeading({ children, rotate = 0, style }: { children: React.ReactNode; rotate?: number; style?: React.CSSProperties }) {
   return (
-    <h3 style={{ display: 'table', margin: 0, padding: '1.8mm 6mm 2.2mm', background: YELLOW, fontFamily: HAND, fontStyle: 'italic', fontSize: '19pt', letterSpacing: '-0.04em', lineHeight: 1, fontWeight: 450, transform: `rotate(${rotate}deg)`, boxShadow: '0 .6mm 0 rgba(0,0,0,.08)', ...style }}>
+    <h3 style={{ position: 'relative', zIndex: 2, display: 'table', margin: 0, padding: '1.8mm 6mm 2.2mm', background: YELLOW, fontFamily: HAND, fontStyle: 'italic', fontSize: '19pt', letterSpacing: '-0.04em', lineHeight: 1, fontWeight: 450, transform: `rotate(${rotate}deg)`, boxShadow: '0 .6mm 0 rgba(0,0,0,.08)', ...style }}>
       {children}
     </h3>
   );
