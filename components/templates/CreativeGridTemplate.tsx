@@ -1,11 +1,24 @@
 'use client';
 
 import { Globe, Mail, MapPin, Phone } from 'lucide-react';
+import localFont from 'next/font/local';
 import type { TemplateProps } from './types';
 
 const YELLOW = '#ffde32';
 const INK = '#121212';
 const HAND = '"Ubuntu Sans", "Trebuchet MS", sans-serif';
+const pacifico = localFont({
+  src: '../../public/fonts/Pacifico-Regular.ttf',
+  weight: '400',
+  style: 'normal',
+  display: 'swap',
+});
+const caveat = localFont({
+  src: '../../public/fonts/Caveat-Variable.ttf',
+  weight: '400 700',
+  style: 'normal',
+  display: 'swap',
+});
 
 export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapProps }: TemplateProps) {
   const firstName = resume.name.trim().split(/\s+/)[0] ?? '';
@@ -40,13 +53,11 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
       <div style={{ height: '100%', border: '0.45mm solid #1b1b1b', borderRadius: '5mm', display: 'grid', gridTemplateColumns: '78mm 1fr' }}>
         <aside style={{ borderRight: '0.45mm solid #1b1b1b', display: 'grid', gridTemplateRows: '50mm 105mm 50mm 1fr', minHeight: 0 }}>
           <section style={{ padding: '7mm 7mm 3mm', position: 'relative' }}>
-            <h1 style={{ margin: 0, fontFamily: HAND, fontSize: '31pt', lineHeight: 0.78, fontWeight: 450, fontStyle: 'italic', transform: 'rotate(-5deg)', letterSpacing: '-0.07em' }}>
+            <h1 className={caveat.className} style={{ margin: 0, fontSize: '43pt', lineHeight: 0.76, fontWeight: 500, transform: 'rotate(-5deg)', letterSpacing: '-0.04em' }}>
               <span style={{ display: 'block' }}>{firstName}</span>
-              <span style={{ display: 'block', marginLeft: '2mm' }}>{restOfName}</span>
+              <span style={{ display: 'block', marginLeft: '12mm' }}>{restOfName}</span>
             </h1>
-            <p style={{ margin: '7mm 2mm 0 0', textAlign: 'right', fontSize: '9.5pt', lineHeight: 1.2 }}>
-              <span style={{ fontFamily: HAND, fontStyle: 'italic', fontSize: '12pt' }}>Hey.</span><br />{resume.title}
-            </p>
+            <p style={{ margin: '7mm 2mm 0 0', textAlign: 'right', fontSize: '12pt', lineHeight: 1.2 }}>.{resume.title}.</p>
           </section>
 
           <section style={{ position: 'relative', overflow: 'hidden', padding: '2mm 4mm 0' }}>
@@ -59,18 +70,18 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
                 {resume.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
               </div>
             )}
-            <HandArrow style={{ position: 'absolute', right: '2mm', top: '8mm' }} />
+            <HandArrow style={{ position: 'absolute', right: '2mm', top: '8mm', rotate: '45deg' }} />
           </section>
 
           <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 7mm 4mm', textAlign: 'center' }}>
-            <TapeHeading style={{ marginTop: '-5mm' }}>Personal Bio</TapeHeading>
+            <TapeHeading rotate={2} style={{ marginTop: '-5mm', left: '10%' }}>Personal Bio</TapeHeading>
             <p style={{ margin: '6mm auto 0', maxWidth: '57mm', fontSize: '10pt', lineHeight: 1.4, fontWeight: 600 }}>{shortBio}</p>
           </section>
 
           <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 7mm 5mm', minHeight: 0 }}>
             <GapZone section="skills" {...gapProps} />
             <div style={breakStyle('skills')}>
-              <TapeHeading rotate={-5} style={{ marginTop: '-5mm' }}>Skills</TapeHeading>
+              <TapeHeading rotate={-5} style={{ marginTop: '-5mm', left: '30%' }}>Skills</TapeHeading>
               <ul style={{ margin: '7mm 0 0', paddingLeft: '5mm', fontSize: '9.2pt', lineHeight: 1.45 }}>
                 {compactSkills.map((skill, index) => (
                   <li key={`${skill}-${index}`} style={{ marginBottom: '2mm' }}>
@@ -86,7 +97,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
           <section style={{ padding: '0 8mm 5mm', minHeight: 0 }}>
             <GapZone section="workExperience" {...gapProps} />
             <div style={breakStyle('workExperience')}>
-              <TapeHeading rotate={-3} style={{ marginTop: '-5mm' }}>Experience</TapeHeading>
+              <TapeHeading rotate={-3} style={{ marginTop: '-5mm', left: '30%' }}>Experience</TapeHeading>
               <div style={{ marginTop: '5mm' }}>
                 {resume.workExperience.slice(0, 3).map((work, index) => (
                   <div key={work.id}>
@@ -106,7 +117,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
           <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 8mm 4mm', minHeight: 0 }}>
             <GapZone section="education" {...gapProps} />
             <div style={breakStyle('education')}>
-              <TapeHeading rotate={3} style={{ marginTop: '-5mm' }}>Education</TapeHeading>
+              <TapeHeading rotate={3} style={{ marginTop: '-5mm', left: '30%' }}>Education</TapeHeading>
               <div style={{ marginTop: '5mm' }}>
                 {resume.education.slice(0, 2).map((education, index) => (
                   <div key={education.id}>
@@ -124,7 +135,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
           </section>
 
           <section style={{ borderTop: '0.45mm solid #1b1b1b', padding: '0 7mm 3mm', minHeight: 0 }}>
-            <TapeHeading rotate={2} style={{ marginTop: '-5mm' }}>Softwares</TapeHeading>
+            <TapeHeading rotate={2} style={{ marginTop: '-5mm',left: '30%' }}>Softwares</TapeHeading>
             <div style={{ display: 'flex', alignItems: 'center', gap: '3mm', marginTop: '4mm', minHeight: '16mm', overflow: 'hidden' }}>
               {softwareLogos.length > 0 ? softwareLogos.slice(0, 6).map((software) => (
                 <div key={software.id} style={{ width: '15mm', textAlign: 'center', flexShrink: 0 }}>
@@ -140,12 +151,12 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
           </section>
 
           <section style={{ borderTop: '0.45mm solid #1b1b1b', display: 'grid', gridTemplateColumns: '37mm 1fr', alignItems: 'center', padding: '4mm 7mm' }}>
-            <p style={{ margin: 0, fontFamily: HAND, fontSize: '15pt', lineHeight: 0.95, transform: 'rotate(-3deg)' }}>Contact<br />me!</p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2.5mm 4mm' }}>
+            <p className={caveat.className} style={{ margin: 0, fontSize: '30pt', fontWeight: 500, lineHeight: 0.85, transform: 'rotate(-3deg)' }}>Contact<br />me!</p>
+            <div className='d-flex flex-wrap'>
               {contacts.map(({ value, Icon }) => (
-                <div key={value} style={{ display: 'flex', alignItems: 'center', gap: '2mm', minWidth: 0 }}>
-                  <Icon size={13} strokeWidth={2.2} />
-                  <span style={{ fontSize: '8pt', overflowWrap: 'anywhere' }}>{value}</span>
+                <div key={value} className="my-3" style={{ display: 'flex', alignItems: 'center', gap: '2mm', minWidth: 0 }}>
+                  <Icon height={18} />
+                  <span style={{ fontSize: '10pt', overflowWrap: 'anywhere' }}>{value}</span>
                 </div>
               ))}
             </div>
@@ -158,7 +169,7 @@ export default function CreativeGridTemplate({ resume, breakStyle, GapZone, gapP
 
 function TapeHeading({ children, rotate = 0, style }: { children: React.ReactNode; rotate?: number; style?: React.CSSProperties }) {
   return (
-    <h3 style={{ position: 'relative', zIndex: 2, display: 'table', margin: 0, padding: '1.8mm 6mm 2.2mm', background: YELLOW, fontFamily: HAND, fontStyle: 'italic', fontSize: '19pt', letterSpacing: '-0.04em', lineHeight: 1, fontWeight: 450, transform: `rotate(${rotate}deg)`, boxShadow: '0 .6mm 0 rgba(0,0,0,.08)', ...style }}>
+    <h3 className={caveat.className} style={{ position: 'relative', zIndex: 2, display: 'table', margin: 0, padding: '1.8mm 6mm 2.2mm', background: YELLOW, fontSize: '19pt', letterSpacing: '0', lineHeight: 1.15, fontWeight: 500, transform: `rotate(${rotate}deg)`, boxShadow: '0 .6mm 0 rgba(0,0,0,.08)', ...style }}>
       {children}
     </h3>
   );
