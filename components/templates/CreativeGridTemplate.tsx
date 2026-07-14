@@ -6,13 +6,7 @@ import type { TemplateProps } from './types';
 
 const YELLOW = '#ffde32';
 const INK = '#121212';
-const HAND = '"Ubuntu Sans", "Trebuchet MS", sans-serif';
-const pacifico = localFont({
-  src: '../../public/fonts/Pacifico-Regular.ttf',
-  weight: '400',
-  style: 'normal',
-  display: 'swap',
-});
+const HAND = '"Ubuntu Sans", "Trebuchet MS", sans-serif';;
 const caveat = localFont({
   src: '../../public/fonts/Caveat-Variable.ttf',
   weight: '400 700',
