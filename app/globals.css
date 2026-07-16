@@ -6,6 +6,11 @@ body {
   color: #0f172a;
 }
 
+.app-chrome,
+.app-chrome * {
+  font-family: "Poppins", Arial, Helvetica, sans-serif !important;
+}
+
 /* ── Print styles: only show the resume ── */
 @media print {
   body {
