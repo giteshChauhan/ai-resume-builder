@@ -227,7 +227,7 @@ export default function Home() {
       {/* ── Top Bar ── */}
       <header className=" bg-white border-b border-slate-200 px-5 py-2.5 flex items-center justify-between shrink-0 z-10 shadow-sm print:hidden">
         <div className="flex items-center gap-2.5">
-          <img src="/logo.png" alt="Logo" className="h-15 w-auto" />
+          <img src="/logo.png" alt="Logo" className="h-10 w-auto" />
           <div className="flex flex-col leading-none text-[#292d2f]">
             <span className='app-chrome' style={{fontSize: '11pt', fontWeight: 600}}>
               RESUME BUILDER
