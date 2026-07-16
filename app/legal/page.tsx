@@ -8,7 +8,7 @@ export default function LegalPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       {/* Nav */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-4">
+      <header className="app-chrome bg-white border-b border-slate-200 px-6 py-3 flex items-center gap-4">
         <Link href="/" className="text-sm text-blue-600 hover:underline">← Back to Builder</Link>
         <span className="text-sm font-semibold text-slate-700">Legal</span>
       </header>
@@ -133,7 +133,7 @@ export default function LegalPage() {
           </div>
         </section>
 
-        <footer className="border-t border-slate-200 pt-6 text-xs text-slate-400">
+        <footer className="app-chrome border-t border-slate-200 pt-6 text-xs text-slate-400">
           AI Resume Builder — open source, privacy-first, client-side only.
         </footer>
       </div>
