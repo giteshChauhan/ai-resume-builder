@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/logo.png" alt="AI Resume Builder" height="80" />
+  <img src="public/logo.jpg" alt="AI Resume Builder" height="80" />
   <h1>AI Resume Builder</h1>
   <p><strong>An open-source, privacy-first, client-side resume builder powered by AI.</strong></p>
 
