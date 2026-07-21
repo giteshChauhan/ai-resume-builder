@@ -1,9 +1,66 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useResumeStore } from '@/lib/store';
 import { GapZone, type SharedGapProps } from '@/components/resume/GapZone';
 import { TEMPLATES, getTemplate } from '@/components/templates';
+
+/**
+ * Scales the fixed-mm resume page down to fit any container narrower than
+ * its natural width (phones, or a desktop window with a large editor/AI
+ * pane). Never scales up past 100%. Print CSS resets the transform so PDF
+ * export always uses true page size regardless of on-screen scale.
+ */
+function ScaledPage({ children }: { children: React.ReactNode }) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [scaledSize, setScaledSize] = useState<{ width: number; height: number } | undefined>(undefined);
+
+  useEffect(() => {
+    const outer = outerRef.current;
+    const inner = innerRef.current;
+    if (!outer || !inner) return;
+
+    function recompute() {
+      if (!outer || !inner) return;
+      const containerWidth = outer.clientWidth;
+      const pageWidth = inner.scrollWidth;
+      const pageHeight = inner.scrollHeight;
+      if (!containerWidth || !pageWidth) return;
+      const next = Math.min(1, containerWidth / pageWidth);
+      setScale(next);
+      // A CSS transform doesn't shrink the element's own layout box, so
+      // without this the wrapper below would still reserve the page's full
+      // unscaled width/height — overflowing its container and leaving
+      // `mx-auto` nothing to center within.
+      setScaledSize({ width: pageWidth * next, height: pageHeight * next });
+    }
+
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    ro.observe(outer);
+    ro.observe(inner);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={outerRef} className="w-full">
+      <div
+        className="resume-scale-wrapper mx-0 lg:mx-auto"
+        style={{ width: scaledSize?.width, height: scaledSize?.height }}
+      >
+        <div
+          ref={innerRef}
+          className="resume-scale-inner"
+          style={{ transform: `scale(${scale})`, transformOrigin: 'top left', width: 'max-content' }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ResumePreview() {
   const resume = useResumeStore((s) => s.resume);
@@ -67,7 +124,7 @@ export default function ResumePreview() {
   return (
     <>
       {/* ── Template selector ── */}
-      <div className="print:hidden w-[210mm] mx-auto flex items-center gap-2 mb-2 flex-wrap">
+      <div className="print:hidden w-full max-w-[210mm] mx-auto flex items-center gap-2 mb-2 flex-wrap">
         <span className="text-xs text-slate-500 font-medium mr-1">Template:</span>
         {TEMPLATES.map((t) => (
           <button
@@ -86,7 +143,7 @@ export default function ResumePreview() {
       </div>
 
       {/* ── Page-break counter ── */}
-      <div className="print:hidden w-[210mm] mx-auto flex items-center justify-end gap-2 mb-2 select-none">
+      <div className="print:hidden w-full max-w-[210mm] mx-auto flex items-center justify-end gap-2 mb-2 select-none">
         <span className="text-xs text-slate-500 font-medium">Page breaks:</span>
         <button
           onClick={() => handleCountChange(-1)}
@@ -107,13 +164,15 @@ export default function ResumePreview() {
         </button>
       </div>
 
-      {/* ── Active template ── */}
-      <TemplateComponent
-        resume={resume}
-        breakStyle={breakStyle}
-        GapZone={GapZone}
-        gapProps={gapProps}
-      />
+      {/* ── Active template (scaled to fit on narrow viewports) ── */}
+      <ScaledPage>
+        <TemplateComponent
+          resume={resume}
+          breakStyle={breakStyle}
+          GapZone={GapZone}
+          gapProps={gapProps}
+        />
+      </ScaledPage>
     </>
   );
 }
