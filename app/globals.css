@@ -1,5 +1,41 @@
 @import "tailwindcss";
 
+/* ── Brand theme ──────────────────────────────────────────────────────────
+   Logo colors: navy #1b1b63, cyan #17cefa, mist #f2f2f4.
+   Overriding Tailwind's `blue` (accent) and `slate` (neutral) scales here
+   repaints every existing "bg-blue-600", "text-slate-500", etc. class
+   across the app, no per-component edits needed. `brand-*` tokens are for
+   new code that wants to reference the raw logo colors directly. */
+@theme {
+  --color-brand-navy: #1b1b63;
+  --color-brand-cyan: #17cefa;
+  --color-brand-mist: #f2f2f4;
+
+  --color-slate-50: #f1f1f3;
+  --color-slate-100: #e9e9ec;
+  --color-slate-200: #d7d7df;
+  --color-slate-300: #bcbccd;
+  --color-slate-400: #9393b4;
+  --color-slate-500: #5e5ea1;
+  --color-slate-600: #424285;
+  --color-slate-700: #2a2a6f;
+  --color-slate-800: #1b1b63;
+  --color-slate-900: #141443;
+  --color-slate-950: #0c0c27;
+
+  --color-blue-50: #ecfafe;
+  --color-blue-100: #d4f4fc;
+  --color-blue-200: #a8eafa;
+  --color-blue-300: #61dbfa;
+  --color-blue-400: #14ccfa;
+  --color-blue-500: #0776a2;
+  --color-blue-600: #045e8b;
+  --color-blue-700: #064674;
+  --color-blue-800: #0c2e55;
+  --color-blue-900: #0e1c3a;
+  --color-blue-950: #0a0f24;
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
   background: #f1f5f9;
@@ -9,6 +45,17 @@ body {
 .app-chrome,
 .app-chrome * {
   font-family: "Poppins", Arial, Helvetica, sans-serif !important;
+}
+
+/* ── Mobile polish ──────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  /* iOS Safari auto-zooms the viewport when focusing a field rendered below
+     16px — keep form fields at 16px on small screens to prevent that jump. */
+  .app-chrome input,
+  .app-chrome textarea,
+  .app-chrome select {
+    font-size: 16px;
+  }
 }
 
 /* ── Print styles: only show the resume ── */
@@ -40,6 +87,16 @@ body {
     height: 297mm !important;
     padding: 8mm !important;
     overflow: hidden !important;
+  }
+  /* Printed output is always true size — undo the on-screen fit-to-viewport
+     scale applied in ResumePreview's ScaledPage wrapper. */
+  .resume-scale-wrapper {
+    width: auto !important;
+    height: auto !important;
+  }
+  .resume-scale-inner {
+    transform: none !important;
+    width: auto !important;
   }
   @page {
     size: A4;

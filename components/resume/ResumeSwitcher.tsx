@@ -79,17 +79,17 @@ export default function ResumeSwitcher() {
                 <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />
               )}
 
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+              <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
                 <button
                   onClick={() => startRename(r.id, r.name)}
-                  className="p-0.5 text-slate-400 hover:text-slate-600"
+                  className="p-2 -m-0.5 text-slate-400 hover:text-slate-600"
                   title="Rename"
                 >
                   <Pencil className="w-3 h-3" />
                 </button>
                 <button
                   onClick={() => { duplicateResume(r.id); setOpen(false); }}
-                  className="p-0.5 text-slate-400 hover:text-slate-600"
+                  className="p-2 -m-0.5 text-slate-400 hover:text-slate-600"
                   title="Duplicate"
                 >
                   <Copy className="w-3 h-3" />
@@ -97,7 +97,7 @@ export default function ResumeSwitcher() {
                 <button
                   onClick={() => handleDelete(r.id)}
                   disabled={resumes.length === 1}
-                  className="p-0.5 text-slate-400 hover:text-red-500 disabled:opacity-30"
+                  className="p-2 -m-0.5 text-slate-400 hover:text-red-500 disabled:opacity-30"
                   title="Delete"
                 >
                   <Trash2 className="w-3 h-3" />
