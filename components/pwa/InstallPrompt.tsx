@@ -159,12 +159,12 @@ export default function InstallPrompt() {
             <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
               An app by{' '}
               <a
-                href="https://cognifixtechnologies.com"
+                href="https://cognifixlabs.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-500 hover:text-blue-700"
               >
-                Cognifix Technologies
+                Cognifix Labs
               </a>
             </p>
           </div>
