@@ -266,12 +266,12 @@ function MobileMenu() {
             </a>
             <div className="border-t border-slate-100 my-1 md:hidden" />
             <a
-              href="https://cognifixtechnologies.com"
+              href="https://cognifixlabs.com"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center md:hidden gap-2 px-3 py-2 text-brand-navy hover:bg-slate-50 transition-colors"
             >
-              <img draggable={false} src={'./icon.png'} alt="⚡" className="w-4 h-auto rounded-full" /> Cognifix Technologies
+              <img draggable={false} src={'./icon.png'} alt="⚡" className="w-4 h-auto rounded-full" /> Cognifix Labs
             </a>
           </div>
         </>
@@ -323,13 +323,13 @@ export default function Home() {
             </span>
           </div>
                    <a
-            href="https://cognifixtechnologies.com"
+            href="https://cognifixlabs.com"
             target="_blank"
             rel="noopener noreferrer"
-            title="Built by Cognifix Technologies"
+            title="Built by Cognifix Labs"
             className="hidden md:flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-brand-navy bg-brand-mist border border-slate-200 rounded-full hover:bg-slate-200/60 transition-colors"
           >
-            <img draggable={false} src={'./icon.png'} alt="⚡" className="w-6 h-auto rounded-full" /> Cognifix Technologies
+            <img draggable={false} src={'./icon.png'} alt="⚡" className="w-6 h-auto rounded-full" /> Cognifix Labs
           </a>
         </div>
         <div className="app-chrome flex items-center gap-1.5 sm:gap-2 shrink-0">
