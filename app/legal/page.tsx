@@ -136,12 +136,12 @@ export default function LegalPage() {
         <footer className="app-chrome border-t border-slate-200 pt-6 text-xs text-slate-400">
           AI Resume Builder — open source, privacy-first, client-side only. Built by{' '}
           <a
-            href="https://cognifixtechnologies.com"
+            href="https://cognifixlabs.com"
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-500 hover:text-blue-700"
           >
-            Cognifix Technologies
+            Cognifix Labs
           </a>
           .
         </footer>
