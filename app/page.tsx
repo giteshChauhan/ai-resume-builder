@@ -269,9 +269,12 @@ function MobileMenu() {
               href="https://cognifixlabs.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center md:hidden gap-2 px-3 py-2 text-brand-navy hover:bg-slate-50 transition-colors"
+              className="flex items-center md:hidden gap-2 px-3 py-2 hover:bg-slate-50 transition-colors"
             >
-              <img draggable={false} src={'./icon.png'} alt="⚡" className="w-4 h-auto rounded-full" /> Cognifix Labs
+              <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold bg-black rounded-full">
+                <span className="text-white">Cognifix</span>
+                <span className="text-blue-400">Labs</span>
+              </span>
             </a>
           </div>
         </>
@@ -327,9 +330,10 @@ export default function Home() {
             target="_blank"
             rel="noopener noreferrer"
             title="Built by Cognifix Labs"
-            className="hidden md:flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-brand-navy bg-brand-mist border border-slate-200 rounded-full hover:bg-slate-200/60 transition-colors"
+            className="hidden md:flex items-center px-3 py-1.5 text-xs font-semibold bg-black rounded-full hover:bg-slate-800 transition-colors"
           >
-            <img draggable={false} src={'./icon.png'} alt="⚡" className="w-6 h-auto rounded-full" /> Cognifix Labs
+            <span className="text-white">Cognifix</span>
+            <span className="text-blue-400">Labs</span>
           </a>
         </div>
         <div className="app-chrome flex items-center gap-1.5 sm:gap-2 shrink-0">
