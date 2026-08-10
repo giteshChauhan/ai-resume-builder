@@ -341,12 +341,12 @@ export default function AIAssistant() {
         <p className="mt-2 text-center text-[10px] text-slate-300">
           Powered by{' '}
           <a
-            href="https://cognifixtechnologies.com"
+            href="https://cognifixlabs.com"
             target="_blank"
             rel="noopener noreferrer"
             className="text-slate-400 hover:text-blue-500"
           >
-            Cognifix Technologies
+            Cognifix Labs
           </a>
         </p>
       </div>
